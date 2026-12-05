@@ -637,7 +637,6 @@ async function renderPainel() {
     <div class="kpi"><b>${cont('nao_enviada') + cont('erro') + cont('negada')}</b><span class="muted">com problema</span></div>
     <div class="kpi"><b>${ia}</b><span class="muted">feitas pelo Claude</span></div>`;
   const prontos = itensAtuais.filter((i) => i.status === 'pendente').length;
-  if (rodadaAtual?.rid !== rid) $('#ex-aprovo').checked = false;
   rodadaAtual = { rid, prontos, data: state.rodadas.find((r) => r.id === rid)?.data };
   atualizaComandoRodada();
   $('#ex-resumo').textContent = prontos ? `${prontos} guia(s) prontas para enviar nesta rodada.` : 'Nenhuma guia pendente nesta rodada.';
@@ -790,26 +789,18 @@ async function copiar(sel) {
 let rodadaAtual = null;
 function atualizaComandoRodada() {
   if (!rodadaAtual) return;
-  const { rid, prontos, data } = rodadaAtual, aprovado = $('#ex-aprovo').checked;
-  const base = `Use a skill SP/SADT Sulamerica. Rode a rodada ${rid} da plataforma SP/SADT (Supabase ${PROJETO_REF}, site ${siteUrl()}). ` +
-    `Quantidade de sessões, procedimento e data do atendimento (${dataBr(data)}) já estão na rodada: use esses dados e não me pergunte. `;
-  definirComando('#cmd-claude', '#btn-exec-claude', base + (aprovado
-    ? `Já conferi no site e APROVO o envio das ${prontos} guia(s) pendente(s) exatamente como estão no Painel: pode preencher, validar e confirmar cada uma sem me pedir aprovação de novo. Me mostre a tabela de conferência só como registro. Pule e me avise qualquer guia com erro na conferência ou em que o portal mostre algo diferente.`
-    : `Me mande a tabela de conferência das ${prontos} guia(s) pendente(s) e espere minha aprovação antes de validar.`));
-  $('#btn-exec-claude').textContent = aprovado ? 'Executar no Claude (aprovado) ↗' : 'Executar no Claude ↗';
+  const { rid, prontos, data } = rodadaAtual;
+  // Sempre pede a tabela de conferência no chat e espera o "pode enviar": a aprovação nunca vem pronta do site.
+  definirComando('#cmd-claude', '#btn-exec-claude',
+    `Use a skill SP/SADT Sulamerica. Rode a rodada ${rid} da plataforma SP/SADT (Supabase ${PROJETO_REF}, site ${siteUrl()}). ` +
+    `Quantidade de sessões, procedimento e data do atendimento (${dataBr(data)}) já estão na rodada: use esses dados e não me pergunte. ` +
+    `Me mande a tabela de conferência das ${prontos} guia(s) pendente(s) e espere minha aprovação antes de validar.`);
 }
-$('#ex-aprovo').addEventListener('change', atualizaComandoRodada);
 $('#btn-copiar-cmd').addEventListener('click', () => copiar('#cmd-claude'));
 $('#btn-copiar-acomp').addEventListener('click', () => copiar('#cmd-acomp'));
 $('#btn-exec-claude').addEventListener('click', (e) => {
   if (e.currentTarget.classList.contains('desligado')) { e.preventDefault(); toast('Não há guias pendentes nesta rodada.', true); return; }
-  const rid = $('#sel-rodada').value, aprovado = $('#ex-aprovo').checked;
-  if (aprovado) {
-    // registra quem aprovou e quando, nas guias pendentes desta rodada
-    comSessao(() => sb.from('sps_rodada_itens').update({ aprovado_por: state.user.email }).eq('rodada_id', rid).eq('status', 'pendente'))
-      .then((r) => { if (r.error) toast('Não consegui registrar a aprovação: ' + r.error.message, true); });
-  }
-  log(aprovado ? 'aprovou_rodada' : 'abriu_claude', { rodada: rid, guias: rodadaAtual?.prontos });
+  log('abriu_claude', { rodada: $('#sel-rodada').value, guias: rodadaAtual?.prontos });
 });
 
 /* ---------------- SESSÕES REALIZADAS ---------------- */
