@@ -775,11 +775,12 @@ $('#ajuda-fechar').addEventListener('click', () => $('#dlg-ajuda').close());
 $('#dlg-ajuda').addEventListener('click', (e) => { if (e.target.id === 'dlg-ajuda') e.target.close(); });
 
 /* ---------------- EXECUTAR NO CLAUDE ---------------- */
-// Abre uma conversa nova no claude.ai (conta do próprio usuário) com o comando já escrito.
+// Abre uma conversa nova no app Claude Desktop (conta do próprio usuário) com o comando já escrito.
 const siteUrl = () => location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
 function definirComando(codeSel, linkSel, texto) {
   $(codeSel).textContent = texto;
-  $(linkSel).href = 'https://claude.ai/new?q=' + encodeURIComponent(texto);
+  // Abre direto no app Claude Desktop (deep link claude://), com o comando já escrito na caixa de mensagem.
+  $(linkSel).href = 'claude://claude.ai/new?q=' + encodeURIComponent(texto);
 }
 async function copiar(sel) {
   const t = $(sel).textContent;
