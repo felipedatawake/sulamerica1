@@ -130,9 +130,11 @@
               <span class="muted" id="ex-resumo">—</span>
               <ol class="ex-passos">
                 <li>Confira na tabela acima as guias <b>Pendentes</b> (quantidade, data da rodada, anexos).</li>
-                <li>Clique em <b>Executar no Claude</b>, com o Chrome e a extensão abertos. A conversa abre no <b>app Claude do computador</b>; aperte Enviar. Se o app não abrir, use <b>Copiar comando</b> e cole numa conversa nova. Deixe o Claude em <b>Auto</b> (embaixo da caixa de mensagem).</li>
-                <li>Faça o login no portal quando o Claude pedir. Ele mostra no chat a tabela do que vai ser enviado e só envia depois que você responder <b>"pode enviar"</b>.</li>
+                <li>Marque <b>Conferi e aprovo o envio</b> e clique em <b>Executar no Claude</b>. Aparece o resumo dos pacientes: confira e confirme o envio da rodada.</li>
+                <li>A conversa abre no <b>app Claude do computador</b>, com o Chrome e a extensão abertos: aperte Enviar e deixe o Claude em <b>Auto</b> (embaixo da caixa de mensagem). Se o app não abrir, use <b>Copiar comando</b> e cole numa conversa nova.</li>
+                <li>Faça o login no portal quando o Claude pedir. Ele envia as guias aprovadas sem perguntar de novo.</li>
               </ol>
+              <label class="inline ex-aprova"><input type="checkbox" id="ex-aprovo"> <span>Conferi e aprovo o envio das guias pendentes desta rodada, como estão acima</span></label>
             </div>
             <div class="ex-botoes">
               <a class="btn primary" id="btn-exec-claude">Executar no Claude ↗</a>
@@ -336,6 +338,15 @@
     </form>
     <div class="table-wrap"><table id="tbl-sessoes"><thead><tr><th>#</th><th>Data</th><th>Assinada</th><th>Registrado por</th><th></th></tr></thead><tbody></tbody></table></div>
     <div class="footer-actions"><span class="muted">Para faturar, cada sessão precisa da data e da assinatura do paciente (campos 56 e 57 da guia). </span><button class="btn" id="ses-fechar">Fechar</button></div>
+  </dialog>
+
+  <!-- MODAL de confirmação do envio da rodada -->
+  <dialog id="dlg-confirma-envio">
+    <h2>Confirmar envio da rodada</h2>
+    <p class="muted" id="ce-resumo"></p>
+    <div class="table-wrap"><table id="tbl-confirma"><thead><tr><th>Paciente</th><th>Carteirinha</th><th>Médico solicitante</th><th>CRM/UF</th><th>CBO</th><th>CID</th><th>Proc.</th><th>Sessões</th><th>Anexos</th></tr></thead><tbody></tbody></table></div>
+    <p class="ce-pergunta" id="ce-pergunta"></p>
+    <div class="footer-actions"><button class="btn" id="ce-cancelar" type="button">Cancelar</button><button class="btn primary" id="ce-confirmar" type="button">Sim, enviar esta rodada</button></div>
   </dialog>
 
   <!-- MODAL de prévia da planilha -->
