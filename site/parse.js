@@ -111,12 +111,12 @@ export function melhorPacienteComPasta(caminho, pacientes) {
   return geral;
 }
 
-// Classifica o arquivo para o portal (aceita só PDF/JPG até 10 MB)
+// Classifica o arquivo para o portal (o portal aceita só PDF/JPG até 10 MB; outras imagens são convertidas para JPG)
 export function classificaArquivo(caminho) {
   const nome = String(caminho).split('/').pop();
   if (!nome || nome.startsWith('.') || /^(thumbs\.db|desktop\.ini)$/i.test(nome)) return 'sistema';
   if (/\.(pdf|jpe?g)$/i.test(nome)) return 'ok';
-  if (/\.(png|webp|gif|bmp|heic|heif|jfif)$/i.test(nome)) return 'converter';
+  if (/\.(png|webp|gif|bmp|heic|heif|jfif|avif)$/i.test(nome)) return 'converter';
   return 'nao_suportado';
 }
 export const ehAnexoValido = (nome) => classificaArquivo(nome) === 'ok';

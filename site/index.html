@@ -58,7 +58,7 @@
             <h3>Pedidos médicos</h3>
             <p class="muted">Arquivos soltos ou a pasta inteira (com as subpastas de cada profissional). Liga ao paciente pelo nome do arquivo.</p>
             <div class="btn-row">
-              <label class="btn upload">Arquivos<input type="file" id="in-pedidos" accept=".pdf,.jpg,.jpeg" multiple hidden></label>
+              <label class="btn upload">Arquivos<input type="file" id="in-pedidos" accept=".pdf,image/*,.heic,.heif,.jfif" multiple hidden></label>
               <label class="btn upload">Pasta inteira<input type="file" id="in-pedidos-pasta" webkitdirectory directory multiple hidden></label>
             </div>
             <p class="stat" id="stat-pedidos">—</p>
@@ -68,7 +68,7 @@
             <h3>Relatórios</h3>
             <p class="muted">Arquivos soltos ou a pasta inteira (com as subpastas de cada profissional).</p>
             <div class="btn-row">
-              <label class="btn upload">Arquivos<input type="file" id="in-relatorios" accept=".pdf,.jpg,.jpeg" multiple hidden></label>
+              <label class="btn upload">Arquivos<input type="file" id="in-relatorios" accept=".pdf,image/*,.heic,.heif,.jfif" multiple hidden></label>
               <label class="btn upload">Pasta inteira<input type="file" id="in-relatorios-pasta" webkitdirectory directory multiple hidden></label>
             </div>
             <p class="stat" id="stat-relatorios">—</p>
@@ -77,7 +77,7 @@
 
         <div class="dropzone" id="dropzone">
           <b>Arraste pastas aqui</b>
-          <span class="muted">PEDIDO MEDICO, RELATORIOS ou a pasta SULAMERICA inteira. O sistema separa pedidos e relatórios pelo nome das pastas e ignora o que não for PDF/JPG.</span>
+          <span class="muted">PEDIDO MEDICO, RELATORIOS ou a pasta SULAMERICA inteira. O sistema separa pedidos e relatórios pelo nome das pastas e aceita PDF e imagens (JPG, PNG, HEIC do iPhone, WEBP etc.), que viram JPG sozinhas; o resto é avisado.</span>
           <label class="btn small">ou escolher pasta<input type="file" id="in-pasta-geral" webkitdirectory directory multiple hidden></label>
         </div>
 
