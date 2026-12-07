@@ -778,11 +778,37 @@ $('#dlg-ajuda').addEventListener('click', (e) => { if (e.target.id === 'dlg-ajud
 /* ---------------- EXECUTAR NO CLAUDE ---------------- */
 // Abre uma conversa nova no app Claude Desktop (conta do próprio usuário) com o comando já escrito.
 const siteUrl = () => location.origin + location.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
+// Conversa única (opcional): todas as rodadas vão para a mesma conversa do Claude, guardada neste navegador.
+const CHAT_KEY = () => 'sps_chat_claude_' + PROJETO_REF;
+const chatSalvo = () => { try { return localStorage.getItem(CHAT_KEY()) || ''; } catch { return ''; } };
+const chatDeepLink = () => { const u = chatSalvo(); return u ? u.replace(/^https?:\/\//i, 'claude://') : ''; };
 function definirComando(codeSel, linkSel, texto) {
   $(codeSel).textContent = texto;
-  // Abre direto no app Claude Desktop (deep link claude://), com o comando já escrito na caixa de mensagem.
-  $(linkSel).href = 'claude://claude.ai/new?q=' + encodeURIComponent(texto);
+  $(linkSel).dataset.cmd = texto;
+  // Com conversa única: abre essa conversa (o comando vai copiado). Sem: abre uma conversa nova com o comando já escrito.
+  $(linkSel).href = chatDeepLink() || ('claude://claude.ai/new?q=' + encodeURIComponent(texto));
 }
+// Abre o Claude; na conversa única, copia o comando antes para o usuário só colar e enviar.
+async function abrirClaude(linkSel) {
+  const el = $(linkSel);
+  if (chatSalvo()) {
+    try { await navigator.clipboard.writeText(el.dataset.cmd || ''); toast('Comando copiado. Na conversa do Claude, cole (Ctrl+V) e envie.'); }
+    catch { prompt('Copie e cole na conversa do Claude:', el.dataset.cmd || ''); }
+  }
+  location.href = el.href;
+}
+function mostrarChatCfg() {
+  const u = chatSalvo();
+  $('#cfg-chat').value = u;
+  $('#cfg-chat-msg').textContent = u ? 'As rodadas vão para esta conversa.' : 'Sem conversa única: cada rodada abre uma conversa nova.';
+}
+$('#btn-salvar-chat').addEventListener('click', () => {
+  const u = $('#cfg-chat').value.trim();
+  if (u && !/^https:\/\/claude\.ai\/.+/i.test(u)) return toast('Cole o link da conversa, começando com https://claude.ai/', true);
+  try { u ? localStorage.setItem(CHAT_KEY(), u) : localStorage.removeItem(CHAT_KEY()); } catch {}
+  mostrarChatCfg(); atualizaComandoRodada(); toast(u ? 'Conversa única salva.' : 'Conversa única removida.');
+});
+$('#btn-limpar-chat').addEventListener('click', () => { $('#cfg-chat').value = ''; $('#btn-salvar-chat').click(); });
 async function copiar(sel) {
   const t = $(sel).textContent;
   try { await navigator.clipboard.writeText(t); toast('Comando copiado. Cole numa conversa com o Claude.'); }
@@ -822,16 +848,19 @@ function registrarAprovacao(rid) {
 $('#btn-exec-claude').addEventListener('click', (e) => {
   if (e.currentTarget.classList.contains('desligado')) { e.preventDefault(); toast('Não há guias pendentes nesta rodada.', true); return; }
   const rid = $('#sel-rodada').value;
-  if ($('#ex-aprovo').checked) { e.preventDefault(); abrirConfirmaEnvio(); return; }
+  e.preventDefault();
+  if ($('#ex-aprovo').checked) { abrirConfirmaEnvio(); return; }
   log('abriu_claude', { rodada: rid, guias: rodadaAtual?.prontos });
+  abrirClaude('#btn-exec-claude');
 });
+$('#btn-acomp-claude').addEventListener('click', (e) => { e.preventDefault(); abrirClaude('#btn-acomp-claude'); });
 $('#ce-cancelar').addEventListener('click', () => $('#dlg-confirma-envio').close());
 $('#ce-confirmar').addEventListener('click', () => {
   const rid = $('#sel-rodada').value;
   registrarAprovacao(rid);
   log('aprovou_rodada', { rodada: rid, guias: rodadaAtual?.prontos });
   $('#dlg-confirma-envio').close();
-  location.href = $('#btn-exec-claude').href; // abre o app Claude Desktop com o comando aprovado
+  abrirClaude('#btn-exec-claude'); // abre o app Claude Desktop com o comando aprovado
 });
 
 /* ---------------- SESSÕES REALIZADAS ---------------- */
@@ -930,6 +959,7 @@ async function renderConfig() {
     x[c] = v || null; td.classList.toggle('cel-ruim', c === 'numero_conselho' && !v); toast('Salvo.');
   }));
   $('#cfg-projeto').textContent = `${nomeClinica()} (${PROJETO_REF})`;
+  mostrarChatCfg();
   const m = await sb.from('sps_membros').select('email,nome,papel').order('email');
   const souAdmin = (m.data || []).some((x) => x.email.toLowerCase() === (state.user?.email || '').toLowerCase() && x.papel === 'admin');
   $('#form-membro').classList.toggle('hidden', !souAdmin);

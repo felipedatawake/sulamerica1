@@ -226,6 +226,16 @@
           </div>
           <p class="muted" style="margin-top:8px">O link já abre o site conectado nesta clínica. Cada pessoa da equipe precisa estar em <b>Equipe com acesso</b> e criar a senha no primeiro acesso.</p>
         </div>
+        <div class="card narrow">
+          <h2>Conversa única do Claude</h2>
+          <p class="muted">Para juntar todas as rodadas numa conversa só. Abra a conversa do Claude que vai receber as rodadas, copie o link dela da barra de endereço (ex.: https://claude.ai/chat/...) e cole aqui. Com o link salvo, <b>Executar no Claude</b> e <b>Verificar no Claude</b> abrem sempre essa conversa e deixam o comando copiado: é só colar (Ctrl+V) e enviar. Vazio = cada rodada abre uma conversa nova.</p>
+          <div class="btn-row" style="max-width:520px">
+            <input type="url" id="cfg-chat" placeholder="https://claude.ai/chat/..." style="flex:1;min-width:220px">
+            <button class="btn primary" type="button" id="btn-salvar-chat">Salvar</button>
+            <button class="btn ghost" type="button" id="btn-limpar-chat">Limpar</button>
+          </div>
+          <p class="muted" id="cfg-chat-msg" style="margin-top:8px"></p>
+        </div>
         <div class="card">
           <h2>Psicólogos executantes</h2>
           <p class="muted">Um por aba da planilha. O CRP é exigido na execução e no faturamento da guia (campos 50–55 da SP/SADT). Clique para editar.</p>
